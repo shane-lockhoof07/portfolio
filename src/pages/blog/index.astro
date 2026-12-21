@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../posts';
+import { formatDate } from '../../site';
+const posts = await getPosts();
+---
+
+<Base title="Writing" description="Posts by Shane Lockhoof.">
+  <div class="wrap">
+    <header class="page-head"><h1>Writing</h1></header>
+    {posts.length === 0 && <p>Nothing published yet. The <a href="/#projects">projects</a> are the place to start.</p>}
+    <ul class="post-list">
+      {
+        posts.map((p) => (
+          <li>
+            <a href={`/blog/${p.id}/`}>{p.data.title}</a>
+            <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+            <p>{p.data.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

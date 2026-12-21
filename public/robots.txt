@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shanelockhoof.com/sitemap-index.xml

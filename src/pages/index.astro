@@ -1,0 +1,176 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import hero from '../assets/hero.png';
+import { getPosts } from '../posts';
+import { formatDate } from '../site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const shown = projects.filter((p) => p.data.shots.length > 0);
+const behind = projects.filter((p) => p.data.shots.length === 0);
+const posts = (await getPosts()).slice(0, 3);
+---
+
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <div class="intro">
+        <h1>I build the software my house runs on.</h1>
+        <p>
+          Books, receipts, training plans, dinners, money, the morning paper. These apps run at home on one Raspberry Pi, and
+          all of them are open source.
+        </p>
+      </div>
+    </div>
+    <a class="board" href="/projects/moon-base/" draggable="false">
+      <Image
+        src={hero}
+        alt="Moon Base, a 3D status board: hexagonal plots on the moon, one per running app, each with a small robot keeper. Two flying saucers are visiting."
+        widths={[800, 1280, 2000]}
+        sizes="(max-width: 48rem) 170vw, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        draggable="false"
+      />
+      <canvas aria-hidden="true"></canvas>
+    </a>
+    <button class="motion" type="button" hidden>Pause motion</button>
+  </section>
+
+  <section id="projects" class="wrap projects" aria-label="Projects">
+    {
+      shown.map(({ id, data }) => (
+        <article style={`--plot: ${data.color}`}>
+          <a class="shot" href={`/projects/${id}/`} tabindex="-1" aria-hidden="true">
+            <Image src={data.shots[0].src} alt="" widths={[480, 760, 1200]} sizes="(min-width: 56rem) 40rem, 100vw" />
+          </a>
+          <div class="text">
+            <h2><a href={`/projects/${id}/`}>{data.title}</a></h2>
+            <p>{data.summary}</p>
+            <p class="stack">{data.stack.join(', ')}</p>
+            <p class="links">
+              {data.demo && <a href={data.demo}>Try the demo</a>}
+              <a href={data.repo} aria-label={`${data.title} source code`}>Source</a>
+            </p>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="wrap behind">
+    <h2>Behind the scenes</h2>
+    <div>
+      {
+        behind.map(({ id, data }) => (
+          <article>
+            <h3><a href={`/projects/${id}/`}>{data.title}</a></h3>
+            <p>{data.summary}</p>
+            <p class="stack">{data.stack.join(', ')}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="wrap writing">
+        <h2>Writing</h2>
+        <ul class="post-list">
+          {posts.map((p) => (
+            <li>
+              <a href={`/blog/${p.id}/`}>{p.data.title}</a>
+              <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>
+
+<script>
+  // Bring the still image to life once the page has loaded. Visitors who ask
+  // for less motion or less data keep the image and never download the scene.
+  const board = document.querySelector<HTMLAnchorElement>('.board')!;
+  const button = document.querySelector<HTMLButtonElement>('.motion')!;
+  const canvas = board.querySelector('canvas')!;
+  const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+
+  async function start() {
+    try {
+      const { startHero } = await import('../scene/hero.js');
+      const hero = startHero(canvas, {
+        onReady: () => {
+          board.classList.add('live');
+          button.hidden = false;
+        },
+        onTooSlow: () => {
+          board.classList.remove('live');
+          button.hidden = true;
+        },
+      });
+      let paused = false;
+      button.addEventListener('click', () => {
+        paused = !paused;
+        hero.setPaused(paused);
+        button.textContent = paused ? 'Play motion' : 'Pause motion';
+      });
+      // A drag turns the view; only a plain click follows the link.
+      let x = 0, y = 0;
+      board.addEventListener('pointerdown', (e) => { x = e.clientX; y = e.clientY; });
+      board.addEventListener('click', (e) => {
+        if (e.detail > 0 && Math.hypot(e.clientX - x, e.clientY - y) > 6) e.preventDefault();
+      });
+    } catch (err) {
+      console.info('Header scene unavailable, keeping the image.', err);
+    }
+  }
+
+  if (!saveData && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2000 }) : setTimeout(start, 300));
+    if (document.readyState === 'complete') whenIdle();
+    else addEventListener('load', whenIdle, { once: true });
+  }
+</script>
+
+<style>
+  .hero { background: var(--sky); color: var(--sky-text); overflow: hidden; }
+  .intro { display: grid; gap: 1.5rem; padding-block: clamp(2.5rem, 7vw, 5rem) 2.5rem; }
+  .intro h1 { max-width: 14ch; }
+  .intro p { max-width: 34rem; font-size: 1.2rem; color: var(--sky-muted); }
+  /* The render's own sky runs up into the header, behind the text. */
+  .hero { position: relative; }
+  .board { display: block; position: relative; margin-top: clamp(-5rem, -5vw, -2rem); }
+  .board canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s; }
+  .board.live canvas { opacity: 1; }
+  .motion {
+    position: absolute; right: 1.25rem; bottom: 1.25rem; padding: 0.5rem 0.9rem;
+    font: inherit; font-size: 0.9rem; color: var(--sky-text); background: rgb(5 6 10 / 0.8);
+    border: 1px solid rgb(255 255 255 / 0.35); border-radius: 6px; cursor: pointer;
+  }
+  .motion:hover { background: var(--sky); }
+  .board img { width: 100%; height: clamp(20rem, 50vw, 46rem); object-fit: cover; object-position: 50% 62%; }
+  .board:focus-visible { outline-offset: -6px; }
+  .intro { position: relative; z-index: 1; pointer-events: none; }
+
+  .projects { display: grid; gap: clamp(3.5rem, 8vw, 6rem); padding-top: clamp(3.5rem, 8vw, 6rem); }
+  .projects article { display: grid; gap: 1.5rem; align-items: center; }
+  .shot { display: block; border: 4px solid var(--plot); border-radius: 8px; overflow: hidden; }
+  .shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+  .text { display: grid; gap: 0.9rem; }
+  h2 a, h3 a { text-decoration: none; }
+  h2 a:hover, h3 a:hover { text-decoration: underline; }
+  @media (min-width: 56rem) {
+    .projects article { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem; }
+  }
+
+  .behind, .writing { margin-top: clamp(4rem, 9vw, 7rem); }
+  .behind > div { display: grid; gap: 2rem 3rem; margin-top: 1.75rem; border-top: 1px solid var(--line); padding-top: 1.75rem; }
+  .behind article { display: grid; gap: 0.6rem; align-content: start; }
+  .behind h3 { font-size: 1.35rem; font-weight: 650; }
+  @media (min-width: 44rem) { .behind > div { grid-template-columns: 1fr 1fr; } }
+  .writing ul { margin-top: 1.75rem; }
+</style>
