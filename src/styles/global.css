@@ -17,6 +17,8 @@
   --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 12px 32px -14px rgb(20 22 30 / 0.28);
   --glow: 30%;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* One corner size for every rounded box. */
+  --radius: 16px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -81,7 +83,7 @@ body::before {
 
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin: 0; padding: 0; }
 .chips li {
-  font-size: 0.82rem; font-weight: 550; padding: 0.2rem 0.65rem; border-radius: 99px;
+  font-size: 0.82rem; font-weight: 550; padding: 0.2rem 0.65rem; border-radius: var(--radius);
   color: var(--muted); background: color-mix(in srgb, var(--text) 6%, transparent);
   border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
 }
@@ -96,7 +98,7 @@ h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 650; letter-spacing: -0
 p { margin: 0; text-wrap: pretty; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid #3f9fe0; outline-offset: 3px; border-radius: 2px; }
+:focus-visible { outline: 3px solid #3f9fe0; outline-offset: 3px; }
 
 .wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
 .skip { position: absolute; left: -999rem; }
@@ -132,8 +134,8 @@ a:hover { text-decoration-thickness: 2px; }
 .prose > h2 { margin-top: 2.75rem; font-size: 1.5rem; }
 .prose ul, .prose ol { padding-left: 1.25rem; }
 .prose li + li { margin-top: 0.4rem; }
-.prose pre { padding: 1rem 1.25rem; overflow-x: auto; border-radius: 6px; font-size: 0.9rem; }
-.prose :not(pre) > code { font-size: 0.9em; background: color-mix(in srgb, var(--text) 9%, transparent); padding: 0.1em 0.35em; border-radius: 3px; }
+.prose pre { padding: 1rem 1.25rem; overflow-x: auto; border-radius: var(--radius); font-size: 0.9rem; }
+.prose :not(pre) > code { font-size: 0.9em; background: color-mix(in srgb, var(--text) 9%, transparent); padding: 0.1em 0.35em; border-radius: var(--radius); }
 
 .post-list { list-style: none; margin: 0; padding: 0; }
 .post-list li { padding-block: 1.25rem; border-top: 1px solid var(--line); transition: transform 0.3s var(--ease); }
