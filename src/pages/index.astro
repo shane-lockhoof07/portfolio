@@ -38,17 +38,24 @@ const posts = (await getPosts()).slice(0, 3);
     <button class="motion" type="button" hidden>Pause motion</button>
   </section>
 
+  <section class="wrap stats glass" aria-label="At a glance" data-reveal>
+    <p><strong>{projects.length}</strong> apps</p>
+    <p><strong>1</strong> Raspberry Pi</p>
+    <p><strong>100%</strong> open source</p>
+    <a href="#projects">See them all <span aria-hidden="true">↓</span></a>
+  </section>
+
   <section id="projects" class="wrap projects" aria-label="Projects">
     {
-      shown.map(({ id, data }) => (
-        <article style={`--plot: ${data.color}`}>
-          <a class="shot" href={`/projects/${id}/`} tabindex="-1" aria-hidden="true">
-            <Image src={data.shots[0].src} alt="" widths={[480, 760, 1200]} sizes="(min-width: 56rem) 40rem, 100vw" />
-          </a>
+      shown.map(({ id, data }, i) => (
+        <article class="card glass" style={`--plot: ${data.color}; --i: ${i === 0 ? 0 : (i - 1) % 2}`} data-reveal>
+          <div class="shot">
+            <Image src={data.shots[0].src} alt="" widths={[480, 760, 1200]} sizes={i === 0 ? '(min-width: 56rem) 40rem, 100vw' : '(min-width: 56rem) 34rem, 100vw'} />
+          </div>
           <div class="text">
-            <h2><a href={`/projects/${id}/`}>{data.title}</a></h2>
+            <h2><span class="dot" aria-hidden="true"></span><a href={`/projects/${id}/`}>{data.title}</a></h2>
             <p>{data.summary}</p>
-            <p class="stack">{data.stack.join(', ')}</p>
+            <ul class="chips" aria-label="Built with">{data.stack.map((s) => <li>{s}</li>)}</ul>
             <p class="links">
               {data.demo && <a href={data.demo}>Try the demo</a>}
               <a href={data.repo} aria-label={`${data.title} source code`}>Source</a>
@@ -60,14 +67,14 @@ const posts = (await getPosts()).slice(0, 3);
   </section>
 
   <section class="wrap behind">
-    <h2>Behind the scenes</h2>
+    <h2 data-reveal>Behind the scenes</h2>
     <div>
       {
-        behind.map(({ id, data }) => (
-          <article>
-            <h3><a href={`/projects/${id}/`}>{data.title}</a></h3>
+        behind.map(({ id, data }, i) => (
+          <article class="card glass tile" style={`--plot: ${data.color}; --i: ${i % 2}`} data-reveal>
+            <h3><span class="dot" aria-hidden="true"></span><a href={`/projects/${id}/`}>{data.title}</a></h3>
             <p>{data.summary}</p>
-            <p class="stack">{data.stack.join(', ')}</p>
+            <ul class="chips" aria-label="Built with">{data.stack.map((s) => <li>{s}</li>)}</ul>
           </article>
         ))
       }
@@ -76,7 +83,7 @@ const posts = (await getPosts()).slice(0, 3);
 
   {
     posts.length > 0 && (
-      <section class="wrap writing">
+      <section class="wrap writing" data-reveal>
         <h2>Writing</h2>
         <ul class="post-list">
           {posts.map((p) => (
@@ -137,40 +144,97 @@ const posts = (await getPosts()).slice(0, 3);
 </script>
 
 <style>
-  .hero { background: var(--sky); color: var(--sky-text); overflow: hidden; }
-  .intro { display: grid; gap: 1.5rem; padding-block: clamp(2.5rem, 7vw, 5rem) 2.5rem; }
+  .hero { position: relative; background: var(--sky); color: var(--sky-text); overflow: hidden; }
+  .intro { position: relative; z-index: 1; pointer-events: none; display: grid; gap: 1.5rem; padding-block: clamp(2.5rem, 7vw, 5rem) 2.5rem; }
   .intro h1 { max-width: 14ch; }
   .intro p { max-width: 34rem; font-size: 1.2rem; color: var(--sky-muted); }
-  /* The render's own sky runs up into the header, behind the text. */
-  .hero { position: relative; }
+  /* The render's own sky runs up behind the text. */
   .board { display: block; position: relative; margin-top: clamp(-5rem, -5vw, -2rem); }
   .board canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s; }
   .board.live canvas { opacity: 1; }
-  .motion {
-    position: absolute; right: 1.25rem; bottom: 1.25rem; padding: 0.5rem 0.9rem;
-    font: inherit; font-size: 0.9rem; color: var(--sky-text); background: rgb(5 6 10 / 0.8);
-    border: 1px solid rgb(255 255 255 / 0.35); border-radius: 6px; cursor: pointer;
-  }
-  .motion:hover { background: var(--sky); }
   .board img { width: 100%; height: clamp(20rem, 50vw, 46rem); object-fit: cover; object-position: 50% 62%; }
   .board:focus-visible { outline-offset: -6px; }
-  .intro { position: relative; z-index: 1; pointer-events: none; }
+  .motion {
+    position: absolute; right: 1.25rem; bottom: calc(var(--overlap) + 1rem); z-index: 1; padding: 0.5rem 0.9rem;
+    font: inherit; font-size: 0.9rem; color: var(--sky-text); background: rgb(5 6 10 / 0.55);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid rgb(255 255 255 / 0.25); border-radius: 99px; cursor: pointer; transition: background 0.2s;
+  }
+  .motion:hover { background: rgb(5 6 10 / 0.85); }
 
-  .projects { display: grid; gap: clamp(3.5rem, 8vw, 6rem); padding-top: clamp(3.5rem, 8vw, 6rem); }
-  .projects article { display: grid; gap: 1.5rem; align-items: center; }
-  .shot { display: block; border: 4px solid var(--plot); border-radius: 8px; overflow: hidden; }
-  .shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
-  .text { display: grid; gap: 0.9rem; }
-  h2 a, h3 a { text-decoration: none; }
-  h2 a:hover, h3 a:hover { text-decoration: underline; }
+  /* As the page scrolls, the moon sinks slowly and the words drift up and
+     fade: only where the browser can tie an animation to scrolling. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .board img, .board canvas { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+      .intro { animation: lift linear both; animation-timeline: scroll(root); animation-range: 0 70vh; }
+    }
+  }
+  @keyframes sink { to { transform: translateY(14%) scale(1.06); } }
+  @keyframes lift { to { transform: translateY(-3rem); opacity: 0; } }
+
+  /* The strip sits over the bottom of the moon, so the glass has something
+     to blur. */
+  :root { --overlap: 3.25rem; }
+  .stats {
+    position: relative; z-index: 2; margin-top: calc(var(--overlap) * -1);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem clamp(1.5rem, 4vw, 3.5rem);
+    padding: 1.1rem clamp(1.25rem, 3vw, 2rem); border-radius: 18px;
+    /* Over the bright moon, plain glass is too thin for the words. */
+    background: color-mix(in srgb, var(--ground) 72%, transparent);
+  }
+  .stats p { color: var(--muted); }
+  .stats strong { font: 700 1.6rem/1 var(--display); color: var(--text); margin-right: 0.3rem; }
+  .stats a { margin-left: auto; font-weight: 600; text-decoration: none; }
+  @media (max-width: 34rem) { .stats a { display: none; } }
+  .stats a span { display: inline-block; transition: transform 0.3s var(--ease); }
+  .stats a:hover span { transform: translateY(3px); }
+
+  .projects { display: grid; gap: clamp(1.25rem, 3vw, 2rem); padding-top: clamp(3rem, 7vw, 5rem); }
   @media (min-width: 56rem) {
-    .projects article { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem; }
+    .projects { grid-template-columns: 1fr 1fr; }
+    /* The first app gets the whole width, its picture beside the words. */
+    .projects .card:first-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 2.5rem; }
   }
 
-  .behind, .writing { margin-top: clamp(4rem, 9vw, 7rem); }
-  .behind > div { display: grid; gap: 2rem 3rem; margin-top: 1.75rem; border-top: 1px solid var(--line); padding-top: 1.75rem; }
-  .behind article { display: grid; gap: 0.6rem; align-content: start; }
-  .behind h3 { font-size: 1.35rem; font-weight: 650; }
+  .card {
+    position: relative; isolation: isolate; display: grid; gap: 1.25rem; align-content: start;
+    padding: clamp(1rem, 2.4vw, 1.5rem); border-radius: 22px;
+    transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.45s;
+  }
+  /* The light under the pointer, in the app's own color. */
+  .card::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(26rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--plot) 22%, transparent), transparent 65%);
+    opacity: 0; transition: opacity 0.35s;
+  }
+  .card:hover { border-color: color-mix(in srgb, var(--plot) 55%, var(--glass-edge)); }
+  .card:hover::before { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--glass-shadow), 0 24px 50px -22px color-mix(in srgb, var(--plot) 70%, transparent);
+    }
+    .card:hover .shot img { transform: scale(1.04); }
+  }
+  /* The title's link covers the whole card; the other links stay on top. */
+  .card h2 a::after, .card h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .card .links { position: relative; z-index: 1; }
+  .card h2, .card h3 { display: flex; align-items: center; gap: 0.6rem; }
+  h2 a, h3 a { text-decoration: none; }
+  .card:hover h2 a, .card:hover h3 a, .card a:focus-visible { text-decoration: underline; }
+
+  .shot { border-radius: 14px; overflow: hidden; border: 2px solid var(--plot); }
+  .shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; transition: transform 0.7s var(--ease); }
+  .text { display: grid; gap: 0.9rem; }
+  .card .links a { display: inline-flex; gap: 0.35rem; align-items: center; }
+  .card .links a::after { content: '→'; transition: transform 0.3s var(--ease); }
+  .card .links a:hover::after { transform: translateX(4px); }
+
+  .behind, .writing { margin-top: clamp(4rem, 9vw, 6.5rem); }
+  .behind > div { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
   @media (min-width: 44rem) { .behind > div { grid-template-columns: 1fr 1fr; } }
+  .tile { gap: 0.75rem; }
+  .tile h3 { font-size: 1.3rem; font-weight: 650; }
   .writing ul { margin-top: 1.75rem; }
 </style>

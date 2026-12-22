@@ -39,6 +39,15 @@ const path = Astro.url.pathname;
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL(social.src, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Hide [data-reveal] blocks until they scroll into view, but only when
+      // motion is welcome. If the page script never runs, show everything.
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+        const root = document.documentElement;
+        root.classList.add('reveal-ready');
+        setTimeout(() => root.classList.contains('reveal-live') || root.classList.remove('reveal-ready'), 3000);
+      }
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -61,5 +70,37 @@ const path = Astro.url.pathname;
         <a href="/rss.xml">RSS</a>
       </div>
     </footer>
+    <script>
+      const root = document.documentElement;
+      if (root.classList.contains('reveal-ready')) {
+        root.classList.add('reveal-live');
+        const seen = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              e.target.classList.add('revealed');
+              seen.unobserve(e.target);
+            }
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.1 },
+        );
+        document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
+      }
+
+      // A light that follows the pointer across a card.
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.addEventListener(
+          'pointermove',
+          (e) => {
+            const card = (e.target as Element).closest?.<HTMLElement>('.card');
+            if (!card) return;
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+            card.style.setProperty('--my', `${e.clientY - r.top}px`);
+          },
+          { passive: true },
+        );
+      }
+    </script>
   </body>
 </html>

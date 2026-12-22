@@ -15,23 +15,26 @@ const { Content } = await render(project);
 <Base title={title} description={summary}>
   <article class="wrap" style={`--plot: ${color}`}>
     <header class="page-head">
-      <h1>{title}</h1>
+      <h1><span class="dot" aria-hidden="true"></span>{title}</h1>
       <p class="summary">{summary}</p>
-      <p class="stack">{stack.join(', ')}</p>
+      <ul class="chips" aria-label="Built with">{stack.map((s) => <li>{s}</li>)}</ul>
       <p class="links">
         {demo && <a href={demo}>Try the demo</a>}
         <a href={repo}>Source on GitHub</a>
       </p>
     </header>
-    {shots[0] && <Image class="shot" src={shots[0].src} alt={shots[0].alt} widths={[640, 960, 1360]} sizes="(min-width: 76rem) 72rem, 100vw" loading="eager" />}
+    {shots[0] && <div class="frame glass"><Image class="shot" src={shots[0].src} alt={shots[0].alt} widths={[640, 960, 1360]} sizes="(min-width: 76rem) 72rem, 100vw" loading="eager" /></div>}
     <div class="prose"><Content /></div>
-    {shots.slice(1).map((s) => <Image class="shot" src={s.src} alt={s.alt} widths={[640, 960, 1360]} sizes="(min-width: 76rem) 72rem, 100vw" />)}
+    {shots.slice(1).map((s) => <div class="frame glass" data-reveal><Image class="shot" src={s.src} alt={s.alt} widths={[640, 960, 1360]} sizes="(min-width: 76rem) 72rem, 100vw" /></div>)}
   </article>
 </Base>
 
 <style>
   header { display: grid; gap: 1.1rem; }
   .summary { max-width: 42rem; font-size: 1.2rem; }
-  .shot { border: 4px solid var(--plot); border-radius: 8px; }
+  h1 { display: flex; align-items: center; gap: 0.9rem; }
+  h1 .dot { width: 0.4em; height: 0.4em; }
+  .frame { padding: clamp(0.5rem, 1.5vw, 0.9rem); border-radius: 22px; }
+  .shot { border: 2px solid var(--plot); border-radius: 14px; }
   .prose { margin-block: 3rem; }
 </style>
