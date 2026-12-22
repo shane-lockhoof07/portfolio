@@ -166,8 +166,11 @@ const posts = (await getPosts()).slice(0, 3);
      fade: only where the browser can tie an animation to scrolling. */
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
-      .board img, .board canvas { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
-      .intro { animation: lift linear both; animation-timeline: scroll(root); animation-range: 0 70vh; }
+      .board img, .board canvas { animation: sink linear both; animation-range: 0 100vh; }
+      .intro { animation: lift linear both; animation-range: 0 70vh; }
+      /* Rules of their own: the minifier would fold a timeline into the
+         shorthand above, which browsers reject. */
+      .hero .board img, .hero .board canvas, .hero .intro { animation-timeline: scroll(root); }
     }
   }
   @keyframes sink { to { transform: translateY(14%) scale(1.06); } }

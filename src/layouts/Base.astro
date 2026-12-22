@@ -40,9 +40,14 @@ const path = Astro.url.pathname;
     <meta property="og:image" content={new URL(social.src, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
-      // Hide [data-reveal] blocks until they scroll into view, but only when
-      // motion is welcome. If the page script never runs, show everything.
-      if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+      // Where CSS can't tie the slide to scrolling, hide [data-reveal] blocks
+      // until the page script shows them, but only when motion is welcome.
+      // If that script never runs, show everything.
+      if (
+        matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+        !CSS.supports('animation-timeline: view()') &&
+        'IntersectionObserver' in window
+      ) {
         const root = document.documentElement;
         root.classList.add('reveal-ready');
         setTimeout(() => root.classList.contains('reveal-live') || root.classList.remove('reveal-ready'), 3000);
@@ -77,12 +82,13 @@ const path = Astro.url.pathname;
         const seen = new IntersectionObserver(
           (entries) => {
             for (const e of entries) {
-              if (!e.isIntersecting) continue;
-              e.target.classList.add('revealed');
-              seen.unobserve(e.target);
+              // In from below; out at the top, and back in when scrolled back.
+              const above = !e.isIntersecting && e.boundingClientRect.top < 0;
+              e.target.classList.toggle('revealed', e.isIntersecting);
+              e.target.classList.toggle('gone', above);
             }
           },
-          { rootMargin: '0px 0px -6% 0px', threshold: 0.1 },
+          { rootMargin: '-4% 0px -8% 0px', threshold: 0.08 },
         );
         document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
       }
