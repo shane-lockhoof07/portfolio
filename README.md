@@ -30,8 +30,14 @@ date: 2026-12-11
 ---
 ```
 
-- Add `draft: true` to keep it off the live site. Drafts show in `npm run dev`. The file is still
-  readable in the public repo.
+- Add `draft: true` to keep it off the live site. Drafts show in `npm run dev`. A committed draft is
+  still readable in the public repo.
+- **Unfinished posts go in `src/content/blog/drafts/`.** Git ignores that folder, so nothing in it
+  can be pushed. Its posts show in `npm run dev` at `/blog/drafts/<name>/` (keep `draft: true` in
+  them). To publish, move the file up into `src/content/blog/`, remove `draft: true`, and push. The
+  folder lives only on this computer, so back it up yourself.
+- Before pushing, `npm run build` runs the same checks as the deploy, and `npm run preview` shows
+  the built site without drafts.
 - Put images beside the post and link them by name: `![What it shows](./photo.jpg)`.
 - No local setup is needed: on GitHub, open `src/content/blog`, choose **Add file**, and commit to
   `main`.
