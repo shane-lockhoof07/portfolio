@@ -1,0 +1,31 @@
+{
+  "_comment": "Pages the screenshot workflow can take. A page is taken when its 'view', anything the view imports, or one of its 'files' (a path, or a folder ending in /) changed. 'click' presses the button, tab or link with that exact text first, or each in a list in turn; 'css=...' for anything else. 'wide' adds a 1280px shot. 'motion' keeps animations and takes only the first screen. 'default' is used when a 'global' file, which every page uses, changed.",
+  "default": ["home", "project-moon-base"],
+  "max": 3,
+  "src": "src/",
+  "global": [
+    "src/layouts/Base.astro",
+    "src/styles/global.css",
+    "src/site.ts",
+    "public/",
+    "astro.config.mjs",
+    "package-lock.json"
+  ],
+  "pages": [
+    {"name": "home", "route": "/", "view": "src/pages/index.astro", "wide": true},
+    {"name": "home-scene", "route": "/", "view": "src/scene/hero.js", "files": ["src/scene/"], "wide": true, "motion": true, "settle": 8000},
+    {"name": "project-moon-base", "route": "/projects/moon-base/", "view": "src/pages/projects/[id].astro", "files": ["src/content/projects/moon-base.md"], "wide": true},
+    {"name": "project-capture", "route": "/projects/capture/", "files": ["src/content/projects/capture.md"], "wide": true},
+    {"name": "project-hsa-tracker", "route": "/projects/hsa-tracker/", "files": ["src/content/projects/hsa-tracker.md"], "wide": true},
+    {"name": "project-meal-planner", "route": "/projects/meal-planner/", "files": ["src/content/projects/meal-planner.md"], "wide": true},
+    {"name": "project-model-hub", "route": "/projects/model-hub/", "files": ["src/content/projects/model-hub.md"], "wide": true},
+    {"name": "project-morning-edition", "route": "/projects/morning-edition/", "files": ["src/content/projects/morning-edition.md"], "wide": true},
+    {"name": "project-personal-finances", "route": "/projects/personal-finances/", "files": ["src/content/projects/personal-finances.md"], "wide": true},
+    {"name": "project-storage-monitor", "route": "/projects/storage-monitor/", "files": ["src/content/projects/storage-monitor.md"], "wide": true},
+    {"name": "project-tbr", "route": "/projects/tbr/", "files": ["src/content/projects/tbr.md"], "wide": true},
+    {"name": "project-updater", "route": "/projects/updater/", "files": ["src/content/projects/updater.md"], "wide": true},
+    {"name": "project-workout-tracker", "route": "/projects/workout-tracker/", "files": ["src/content/projects/workout-tracker.md"], "wide": true},
+    {"name": "writing", "route": "/blog/", "view": "src/pages/blog/index.astro"},
+    {"name": "not-found", "route": "/404.html", "view": "src/pages/404.astro"}
+  ]
+}
