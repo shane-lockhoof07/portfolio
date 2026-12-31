@@ -149,7 +149,8 @@ const posts = (await getPosts()).slice(0, 3);
 <style>
   .hero { position: relative; background: var(--sky); color: var(--sky-text); overflow: hidden; }
   .intro { position: relative; z-index: 1; pointer-events: none; display: grid; gap: 1.5rem; padding-block: clamp(2.5rem, 7vw, 5rem) 2.5rem; }
-  .intro h1 { max-width: 14ch; }
+  /* 14ch in this font, in a unit that stays the same while it loads. */
+  .intro h1 { max-width: 9.31em; }
   .intro p { max-width: 34rem; font-size: 1.2rem; color: var(--sky-muted); }
   /* The render's own sky runs up behind the text. */
   .board { display: block; position: relative; margin-top: clamp(-5rem, -5vw, -2rem); }

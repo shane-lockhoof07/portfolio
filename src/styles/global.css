@@ -1,3 +1,15 @@
+/* Shown until the web fonts arrive: Arial (Roboto on Android), scaled to take
+   the same room, so the text doesn't jump when they do. */
+@font-face {
+  font-family: 'Bricolage Stand-in';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 104%; ascent-override: 89.4%; descent-override: 26%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Stand-in';
+  src: local('Arial'), local('ArialMT'), local('Roboto'), local('Roboto-Regular');
+  size-adjust: 101.1%; ascent-override: 95.9%; descent-override: 24.7%; line-gap-override: 0%;
+}
 /* Colors are lifted from the moon-base board: black sky, grey ground, and
    one bright plot outline per app. */
 :root {
@@ -8,8 +20,8 @@
   --text: #191a1e;
   --muted: #55565c;
   --line: #c3c1be;
-  --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --body: 'Instrument Sans Variable', system-ui, sans-serif;
+  --display: 'Bricolage Grotesque Variable', 'Bricolage Stand-in', system-ui, sans-serif;
+  --body: 'Instrument Sans Variable', 'Instrument Stand-in', system-ui, sans-serif;
   /* Glass: a translucent fill, a bright edge, a soft shadow. */
   --glass: rgb(255 255 255 / 0.5);
   --glass-solid: rgb(244 243 241 / 0.94);
