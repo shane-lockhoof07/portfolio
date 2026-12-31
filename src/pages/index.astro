@@ -110,7 +110,7 @@ const posts = (await getPosts()).slice(0, 3);
   async function start() {
     try {
       const { startHero } = await import('../scene/hero.js');
-      const hero = startHero(canvas, {
+      const hero = await startHero(canvas, {
         onReady: () => {
           board.classList.add('live');
           button.hidden = false;

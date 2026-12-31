@@ -2,6 +2,7 @@
 // modules and demo data, without the panels.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeStatic, instanceMoving } from './batch.js';
 import { HOST, HOST_STYLE, evaluateHost, offlineDoc, agentPose } from './moon-base/services.js';
 import { createVisitor, updateVisitor } from './moon-base/aliens.js';
 import { createKeeper, updateKeeper, updateSocial, setPanicLevel } from './moon-base/characters.js';
@@ -19,12 +20,16 @@ import {
 const STILL_ASPECT = 2;
 const STILL_Y = 0.62;
 
+// Building the scene takes a slow phone a second or two. Stopping for breath
+// now and then keeps the page scrolling and answering taps meanwhile.
+const breathe = () => new Promise((resolve) => setTimeout(resolve));
+
 /**
- * Starts the scene on `canvas`. Throws if WebGL is unavailable.
+ * Starts the scene on `canvas`. Fails if WebGL is unavailable.
  * @param {HTMLCanvasElement} canvas
  * @param {{ onReady: () => void, onTooSlow: () => void }} events
  */
-export function startHero(canvas, { onReady, onTooSlow }) {
+export async function startHero(canvas, { onReady, onTooSlow }) {
   const doc = offlineDoc(true);
   const services = doc.apps;
   Object.assign(HOST, doc.host);
@@ -54,6 +59,8 @@ export function startHero(canvas, { onReady, onTooSlow }) {
   controls.target.set(0, 1.2, 0);
   canvas.style.touchAction = 'pan-y';
 
+  await breathe();
+
   // Lighting, as in the app.
   scene.add(new THREE.AmbientLight(0x33405c, 1.5));
   const sun = new THREE.DirectionalLight(0xfff2dd, 2.6);
@@ -65,15 +72,19 @@ export function startHero(canvas, { onReady, onTooSlow }) {
   scene.add(sun);
   scene.add(new THREE.HemisphereLight(0x4a5b80, 0x6b6560, 0.7));
 
-  scene.add(createStarfield(), createEarth(), createGround());
+  scene.add(createStarfield(), createEarth());
+  const ground = createGround();
   const hub = createHub();
   const hubLabel = createHubLabel();
   scene.add(hub, hubLabel);
 
+  await breathe();
+
   const plots = computePlots(services);
   const boardR = boardRadius(services.length);
   const habitats = [];
-  const keepers = services.map((service, i) => {
+  const keepers = [];
+  for (const [i, service] of services.entries()) {
     const plot = plots[i];
     const hab = createHabitat(service, plot);
     hab.add(createPadStructures(service, plot));
@@ -83,8 +94,9 @@ export function startHero(canvas, { onReady, onTooSlow }) {
     keeper.position.set(plot.x, 0, plot.z + 0.8);
     keeper.userData.plot = plot;
     scene.add(hab, keeper);
-    return keeper;
-  });
+    keepers.push(keeper);
+    if (i % 3 === 2) await breathe();
+  }
   const satellites = doc.drives.map((drive, i) => {
     const sat = createSatellite(drive, i);
     sat.userData.label = createSatelliteLabel();
@@ -97,6 +109,8 @@ export function startHero(canvas, { onReady, onTooSlow }) {
     scene.add(v);
     return v;
   });
+
+  await breathe();
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -133,8 +147,26 @@ export function startHero(canvas, { onReady, onTooSlow }) {
     updateHubLabel(hubLabel, health, HOST_STYLE);
   }
 
+  // The first update gives every part the look its app's state calls for, so
+  // parts can then be grouped by look. The habitats' lamps stay behind. The
+  // saucers are left out: their rim lights only look alike at the start.
+  update(0, 0);
+  scene.add(mergeStatic([ground, ...habitats]));
+  await breathe();
+  const moving = instanceMoving([...keepers, ...satellites, ...visitors.map((v) => v.userData.alien)]);
+  scene.add(moving.object);
+  // The lights and smoke of a burning drive: none burns in the demo.
+  for (const { userData: { light, smoke } } of satellites) light.visible = smoke.visible = light.intensity > 0;
+  scene.matrixWorldAutoUpdate = false;
+  await breathe();
+  function draw() {
+    scene.updateMatrixWorld();
+    moving.sync();
+    renderer.render(scene, camera);
+  }
+
   // Runs only while the header is on screen and the visitor hasn't paused it.
-  let t = 0, last = 0, frame = 0, visible = false, paused = false, stopped = false;
+  let t = 0, last = 0, frame = 0, visible = false, paused = false, stopped = false, compiled = false;
   let drawn = 0, slow = 0;
 
   function tick(now) {
@@ -144,7 +176,7 @@ export function startHero(canvas, { onReady, onTooSlow }) {
     t += dt;
     update(t, dt);
     controls.update();
-    renderer.render(scene, camera);
+    draw();
     if (++drawn === 2) onReady();
     // A machine that can't keep up goes back to the still. The first frames
     // are skipped: they include compiling shaders.
@@ -155,7 +187,7 @@ export function startHero(canvas, { onReady, onTooSlow }) {
   function sync() {
     cancelAnimationFrame(frame);
     last = 0;
-    if (visible && !paused && !stopped) frame = requestAnimationFrame(tick);
+    if (visible && compiled && !paused && !stopped) frame = requestAnimationFrame(tick);
   }
   function stop() {
     stopped = true;
@@ -169,14 +201,18 @@ export function startHero(canvas, { onReady, onTooSlow }) {
   const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); });
   const sized = new ResizeObserver(() => {
     resize();
-    if (paused && !stopped) renderer.render(scene, camera);
+    if (paused && !stopped) draw();
   });
   resize();
   seen.observe(canvas);
   sized.observe(canvas);
+  // Let the graphics driver build the shaders in the background. Drawing
+  // before they are ready would freeze the page until they are.
+  scene.updateMatrixWorld();
+  renderer.compileAsync(scene, camera).then(() => { compiled = true; sync(); });
   // While paused, dragging still turns the view.
   controls.addEventListener('change', () => {
-    if (paused && !stopped) renderer.render(scene, camera);
+    if (paused && !stopped) draw();
   });
 
   return {
