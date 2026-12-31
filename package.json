@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
+    "test": "node --test src/scene/batch.test.mjs .github/screenshots/select.test.mjs",
     "preview": "astro preview"
   },
   "dependencies": {

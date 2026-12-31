@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import hero from '../assets/hero.png';
 import { getPosts } from '../posts';
@@ -24,11 +24,13 @@ const posts = (await getPosts()).slice(0, 3);
       </div>
     </div>
     <a class="board" href="/projects/moon-base/" draggable="false">
-      <Image
+      <Picture
         src={hero}
+        formats={['avif']}
+        fallbackFormat="webp"
         alt="Moon Base, a 3D status board: hexagonal plots on the moon, one per running app, each with a small robot keeper. Two flying saucers are visiting."
         widths={[800, 1280, 2000]}
-        sizes="(max-width: 48rem) 170vw, 100vw"
+        sizes="max(100vw, 40rem)"
         loading="eager"
         fetchpriority="high"
         draggable="false"
@@ -51,7 +53,7 @@ const posts = (await getPosts()).slice(0, 3);
       shown.map(({ id, data }, i) => (
         <article class="card glass" style={`--plot: ${data.color}; --i: ${i === 0 ? 0 : (i - 1) % 2}`} data-reveal>
           <div class="shot">
-            <Image src={data.shots[0].src} alt="" widths={[480, 760, 1200]} sizes={i === 0 ? '(min-width: 56rem) 40rem, 100vw' : '(min-width: 56rem) 34rem, 100vw'} />
+            <Picture src={data.shots[0].src} formats={['avif']} fallbackFormat="webp" alt="" widths={[480, 760, 1200]} sizes={`(min-width: 56rem) ${i === 0 ? 40 : 34}rem, calc(100vw - 4.5rem)`} />
           </div>
           <div class="text">
             <h2><span class="dot" aria-hidden="true"></span><a href={`/projects/${id}/`}>{data.title}</a></h2>
@@ -110,7 +112,7 @@ const posts = (await getPosts()).slice(0, 3);
   async function start() {
     try {
       const { startHero } = await import('../scene/hero.js');
-      const hero = startHero(canvas, {
+      const hero = await startHero(canvas, {
         onReady: () => {
           board.classList.add('live');
           button.hidden = false;
@@ -147,7 +149,8 @@ const posts = (await getPosts()).slice(0, 3);
 <style>
   .hero { position: relative; background: var(--sky); color: var(--sky-text); overflow: hidden; }
   .intro { position: relative; z-index: 1; pointer-events: none; display: grid; gap: 1.5rem; padding-block: clamp(2.5rem, 7vw, 5rem) 2.5rem; }
-  .intro h1 { max-width: 14ch; }
+  /* 14ch in this font, in a unit that stays the same while it loads. */
+  .intro h1 { max-width: 9.31em; }
   .intro p { max-width: 34rem; font-size: 1.2rem; color: var(--sky-muted); }
   /* The render's own sky runs up behind the text. */
   .board { display: block; position: relative; margin-top: clamp(-5rem, -5vw, -2rem); }
